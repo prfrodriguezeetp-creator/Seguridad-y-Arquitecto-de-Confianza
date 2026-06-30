@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Arquitecto de Confianza (RoT)</title>
+    <style>
+        :root {
+            --bg-cream: #FDFBF7;
+            --card-blue: #E3F2FD;
+            --card-blue-hover: #BBDEFB;
+            --mint: #C8E6C9;
+            --mint-intense: #A5D6A7;
+            --mint-border: #81C784;
+            --text-dark: #1a1a1a;
+            --text-medium: #3a3a3a;
+            --text-light: #5a5a5a;
+            --white: #FFFFFF;
+            --shadow-subtle: 0 2px 8px rgba(0, 0, 0, 0.06);
+            --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.08);
+            --shadow-glow-green: 0 0 20px rgba(129, 199, 132, 0.5);
+            --radius-sm: 12px;
+            --radius-md: 18px;
+            --radius-lg: 24px;
+            --radius-xl: 32px;
+            --font-sans: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            --transition-smooth: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-bounce: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: 16px;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-cream);
+            background-image: radial-gradient(ellipse at 50% 0%, rgba(200, 230, 201, 0.25) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 100%, rgba(227, 242, 253, 0.3) 0%, transparent 50%);
+            color: var(--text-dark);
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 16px;
+            line-height: 1.5;
+            user-select: none;
+            -webkit-user-select: none;
+            overflow-x: hidden;
+        }
+
+        .main-container {
+            width: 100%;
+            max-width: 440px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            padding-top: 8px;
+            padding-bottom: 40px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 8px 4px 4px;
+        }
+        .header .icon-row {
+            font-size: 2.6rem;
+            margin-bottom: 4px;
+            animation: floatIcon 3s ease-in-out infinite;
+            display: inline-block;
+        }
+        @keyframes floatIcon {
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+        .header h1 {
+            font-size: 1.55rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            letter-spacing: -0.3px;
+            line-height: 1.2;
+            margin-bottom: 4px;
+        }
+        .header .subtitle {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            font-weight: 400;
+            max-width: 320px;
+            margin: 0 auto;
+        }
+
+        /* Chain Progress Indicator */
+        .chain-progress {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+            padding: 8px 12px;
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-subtle);
+            flex-wrap: nowrap;
+        }
+        .chain-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            position: relative;
+            z-index: 1;
+        }
+        .chain-dot {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #e8e8e8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: #999;
+            transition: all var(--transition-smooth);
+            border: 2.5px solid transparent;
+            position: relative;
+        }
+        .chain-dot.activated {
+            background: var(--mint);
+            color: #2e7d32;
+            border-color: var(--mint-border);
+            box-shadow: 0 0 12px rgba(129, 199, 132, 0.45);
+            animation: dotPop 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes dotPop {
+            0% {
+                transform: scale(0.8);
+            }
+            60% {
+                transform: scale(1.15);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+        .chain-label {
+            font-size: 0.6rem;
+            font-weight: 600;
+            color: #aaa;
+            text-align: center;
+            max-width: 55px;
+            line-height: 1.2;
+            transition: color var(--transition-smooth);
+            letter-spacing: -0.1px;
+        }
+        .chain-step.activated-step .chain-label {
+            color: #2e7d32;
+        }
+        .chain-connector {
+            width: 28px;
+            height: 3px;
+            background: #e0e0e0;
+            border-radius: 2px;
+            margin: 0 -2px;
+            margin-bottom: 16px;
+            transition: background var(--transition-smooth);
+            position: relative;
+            z-index: 0;
+        }
+        .chain-connector.activated-connector {
+            background: var(--mint-border);
+            box-shadow: 0 0 6px rgba(129, 199, 132, 0.4);
+        }
+
+        /* Cards Container */
+        .cards-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            position: relative;
+        }
+
+        /* Vertical connector between cards */
+        .card-connector-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 32px;
+            position: relative;
+            z-index: 0;
+        }
+        .card-connector-line {
+            width: 3px;
+            height: 100%;
+            background: #e0e0e0;
+            border-radius: 2px;
+            transition: background var(--transition-smooth);
+            position: relative;
+        }
+        .card-connector-line.activated-connector {
+            background: var(--mint-border);
+            box-shadow: 0 0 8px rgba(129, 199, 132, 0.5);
+        }
+        .card-connector-dot {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #e0e0e0;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            transition: all var(--transition-smooth);
+            z-index: 1;
+        }
+        .card-connector-dot.activated-connector {
+            background: var(--mint-border);
+            box-shadow: 0 0 10px rgba(129, 199, 132, 0.6);
+        }
+
+        /* Module Card */
+        .module-card {
+            background: var(--card-blue);
+            border-radius: var(--radius-lg);
+            padding: 18px 20px;
+            cursor: pointer;
+            transition: all var(--transition-smooth);
+            box-shadow: var(--shadow-card);
+            border: 3px solid transparent;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            -webkit-tap-highlight-color: transparent;
+            outline: none;
+            min-height: 80px;
+            touch-action: manipulation;
+        }
+        .module-card:active {
+            transform: scale(0.97);
+            transition: transform 0.1s ease;
+        }
+        .module-card.chain-activated {
+            background: #e8f5e9;
+            border-color: var(--mint-border);
+            box-shadow: var(--shadow-glow-green), var(--shadow-card);
+        }
+        .module-card.chain-activated .card-number-badge {
+            background: var(--mint-intense);
+            color: #2e7d32;
+            border-color: var(--mint-border);
+            font-weight: 800;
+        }
+        .module-card.flash-hint {
+            animation: flashHint 0.6s ease;
+        }
+        @keyframes flashHint {
+            0%,
+            100% {
+                border-color: transparent;
+                box-shadow: var(--shadow-card);
+            }
+            30% {
+                border-color: #ffcc80;
+                box-shadow: 0 0 16px rgba(255, 167, 38, 0.4), var(--shadow-card);
+            }
+        }
+        .card-number-badge {
+            width: 44px;
+            height: 44px;
+            min-width: 44px;
+            border-radius: 50%;
+            background: #fff;
+            border: 2.5px solid #d0d0d0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #666;
+            transition: all var(--transition-smooth);
+            flex-shrink: 0;
+        }
+        .card-content {
+            flex: 1;
+            min-width: 0;
+        }
+        .card-content h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 2px;
+            line-height: 1.2;
+            letter-spacing: -0.2px;
+        }
+        .card-content .card-teaser {
+            font-size: 0.78rem;
+            color: var(--text-light);
+            line-height: 1.3;
+        }
+        .card-tap-indicator {
+            font-size: 0.7rem;
+            color: #999;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+            opacity: 0.7;
+            transition: opacity var(--transition-smooth);
+        }
+        .module-card.chain-activated .card-tap-indicator {
+            opacity: 0.5;
+        }
+
+        /* Hint area */
+        .hint-area {
+            text-align: center;
+            padding: 6px 12px;
+            font-size: 0.82rem;
+            color: var(--text-light);
+            min-height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all var(--transition-smooth);
+            font-weight: 500;
+        }
+        .hint-area.success-hint {
+            color: #2e7d32;
+            font-weight: 600;
+        }
+        .hint-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #ffcc80;
+            display: inline-block;
+            animation: hintPulse 1.5s ease-in-out infinite;
+        }
+        @keyframes hintPulse {
+            0%,
+            100% {
+                opacity: 0.4;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+
+        /* Reset button */
+        .reset-btn {
+            align-self: center;
+            background: transparent;
+            border: 2px solid #ddd;
+            color: #888;
+            padding: 10px 22px;
+            border-radius: var(--radius-xl);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-smooth);
+            font-family: var(--font-sans);
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            letter-spacing: 0.2px;
+        }
+        .reset-btn:hover,
+        .reset-btn:active {
+            border-color: #bbb;
+            color: #555;
+            background: #fafafa;
+        }
+        .reset-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Modal Overlay */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            -webkit-backdrop-filter: blur(2px);
+            backdrop-filter: blur(2px);
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-card {
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            padding: 24px 20px 20px;
+            width: 100%;
+            max-width: 380px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+            position: relative;
+            transform: translateY(30px) scale(0.9);
+            transition: transform var(--transition-bounce);
+            text-align: left;
+        }
+        .modal-overlay.active .modal-card {
+            transform: translateY(0) scale(1);
+        }
+        .modal-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 10px;
+        }
+        .modal-badge.badge-rot {
+            background: #fff3e0;
+            color: #e65100;
+        }
+        .modal-badge.badge-tpm {
+            background: #e8eaf6;
+            color: #283593;
+        }
+        .modal-badge.badge-tz {
+            background: #e8f5e9;
+            color: #1b5e20;
+        }
+        .modal-card h2 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--text-dark);
+            letter-spacing: -0.2px;
+        }
+        .modal-card p {
+            font-size: 0.9rem;
+            color: var(--text-medium);
+            line-height: 1.6;
+            margin-bottom: 6px;
+        }
+        .modal-card .modal-highlight {
+            background: #f9fafb;
+            border-left: 3px solid var(--mint-border);
+            padding: 10px 14px;
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+            font-size: 0.82rem;
+            color: #444;
+            margin: 8px 0 4px;
+            line-height: 1.5;
+        }
+        .modal-close-btn {
+            position: absolute;
+            top: 12px;
+            right: 14px;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #f5f5f5;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: #666;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-smooth);
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            font-family: var(--font-sans);
+            line-height: 1;
+        }
+        .modal-close-btn:active {
+            background: #e0e0e0;
+            transform: scale(0.9);
+        }
+
+        /* Celebration Overlay */
+        .celebration-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        .celebration-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .celebration-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(253, 251, 247, 0.85);
+            -webkit-backdrop-filter: blur(4px);
+            backdrop-filter: blur(4px);
+        }
+        .celebration-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+        .celebration-shield {
+            font-size: 5rem;
+            animation: shieldBounce 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            filter: drop-shadow(0 8px 24px rgba(129, 199, 132, 0.6));
+        }
+        @keyframes shieldBounce {
+            0% {
+                transform: scale(0) rotate(-30deg);
+                opacity: 0;
+            }
+            60% {
+                transform: scale(1.2) rotate(5deg);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+        .celebration-text {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #2e7d32;
+            letter-spacing: -0.3px;
+            animation: fadeInUp 0.6s 0.3s both;
+        }
+        .celebration-subtext {
+            font-size: 0.9rem;
+            color: #4a7c4f;
+            animation: fadeInUp 0.6s 0.45s both;
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .celebration-reset-btn {
+            margin-top: 8px;
+            background: var(--mint-intense);
+            border: 2px solid var(--mint-border);
+            color: #2e7d32;
+            padding: 12px 28px;
+            border-radius: var(--radius-xl);
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all var(--transition-smooth);
+            font-family: var(--font-sans);
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            animation: fadeInUp 0.6s 0.6s both;
+            letter-spacing: 0.2px;
+        }
+        .celebration-reset-btn:active {
+            transform: scale(0.93);
+            background: #b9dfbb;
+        }
+
+        /* Confetti */
+        .confetti-piece {
+            position: fixed;
+            z-index: 210;
+            pointer-events: none;
+            animation: confettiFall linear forwards;
+        }
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(-120px) rotate(0deg) scale(1);
+                opacity: 1;
+            }
+            70% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(105vh) rotate(720deg) scale(0.3);
+                opacity: 0;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (min-width: 440px) {
+            .header h1 {
+                font-size: 1.7rem;
+            }
+            .module-card {
+                padding: 20px 22px;
+                gap: 16px;
+            }
+            .card-number-badge {
+                width: 48px;
+                height: 48px;
+                min-width: 48px;
+                font-size: 1.2rem;
+            }
+            .card-content h3 {
+                font-size: 1.05rem;
+            }
+            .card-content .card-teaser {
+                font-size: 0.82rem;
+            }
+            .chain-dot {
+                width: 40px;
+                height: 40px;
+                font-size: 0.9rem;
+            }
+            .chain-connector {
+                width: 36px;
+            }
+        }
+
+        @media (max-width: 340px) {
+            .header h1 {
+                font-size: 1.3rem;
+            }
+            .module-card {
+                padding: 14px 14px;
+                gap: 10px;
+            }
+            .card-number-badge {
+                width: 36px;
+                height: 36px;
+                min-width: 36px;
+                font-size: 0.9rem;
+            }
+            .card-content h3 {
+                font-size: 0.9rem;
+            }
+            .card-content .card-teaser {
+                font-size: 0.7rem;
+            }
+            .chain-dot {
+                width: 30px;
+                height: 30px;
+                font-size: 0.75rem;
+            }
+            .chain-connector {
+                width: 20px;
+            }
+            .chain-label {
+                font-size: 0.55rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-container" id="mainContainer">
+        <!-- Header -->
+        <header class="header">
+            <div class="icon-row">🛡️</div>
+            <h1>Arquitecto de Confianza</h1>
+            <p class="subtitle">Construye una cadena de confianza hardware para blindar tu sistema</p>
+        </header>
+
+        <!-- Chain Progress Indicator -->
+        <div class="chain-progress" id="chainProgress" aria-label="Progreso de la cadena de confianza">
+            <div class="chain-step" id="chainStep1">
+                <div class="chain-dot" id="chainDot1">1</div>
+                <span class="chain-label">Ro T</span>
+            </div>
+            <div class="chain-connector" id="chainConnector1"></div>
+            <div class="chain-step" id="chainStep2">
+                <div class="chain-dot" id="chainDot2">2</div>
+                <span class="chain-label">TPM</span>
+            </div>
+            <div class="chain-connector" id="chainConnector2"></div>
+            <div class="chain-step" id="chainStep3">
+                <div class="chain-dot" id="chainDot3">3</div>
+                <span class="chain-label">Trust Zone</span>
+            </div>
+        </div>
+
+        <!-- Module Cards -->
+        <div class="cards-container" id="cardsContainer">
+            <!-- Card 1: Root of Trust -->
+            <div class="module-card" id="card1" data-module="1" role="button" tabindex="0" aria-label="Módulo 1: Root of Trust">
+                <div class="card-number-badge">1</div>
+                <div class="card-content">
+                    <h3>Root of Trust</h3>
+                    <p class="card-teaser">Raíz de Confianza · Arranque Seguro</p>
+                </div>
+                <span class="card-tap-indicator">👆 Toca</span>
+            </div>
+
+            <!-- Connector 1-2 -->
+            <div class="card-connector-wrapper">
+                <div class="card-connector-line" id="cardConnLine1">
+                    <div class="card-connector-dot" id="cardConnDot1"></div>
+                </div>
+            </div>
+
+            <!-- Card 2: TPM -->
+            <div class="module-card" id="card2" data-module="2" role="button" tabindex="0" aria-label="Módulo 2: TPM (Almacenamiento)">
+                <div class="card-number-badge">2</div>
+                <div class="card-content">
+                    <h3>TPM</h3>
+                    <p class="card-teaser">Trusted Platform Module · Almacenamiento Seguro</p>
+                </div>
+                <span class="card-tap-indicator">👆 Toca</span>
+            </div>
+
+            <!-- Connector 2-3 -->
+            <div class="card-connector-wrapper">
+                <div class="card-connector-line" id="cardConnLine2">
+                    <div class="card-connector-dot" id="cardConnDot2"></div>
+                </div>
+            </div>
+
+            <!-- Card 3: ARM TrustZone -->
+            <div class="module-card" id="card3" data-module="3" role="button" tabindex="0" aria-label="Módulo 3: ARM TrustZone (Aislamiento)">
+                <div class="card-number-badge">3</div>
+                <div class="card-content">
+                    <h3>ARM TrustZone</h3>
+                    <p class="card-teaser">TEE · Entorno de Ejecución Confiable · Aislamiento</p>
+                </div>
+                <span class="card-tap-indicator">👆 Toca</span>
+            </div>
+        </div>
+
+        <!-- Hint Area -->
+        <div class="hint-area" id="hintArea">
+            <span class="hint-dot"></span> Activa los módulos en orden para blindar el sistema
+        </div>
+
+        <!-- Reset Button -->
+        <button class="reset-btn" id="resetBtn" aria-label="Reiniciar simulación">
+            🔄 Reiniciar cadena
+        </button>
+    </div>
+
+    <!-- Modal Overlay -->
+    <div class="modal-overlay" id="modalOverlay" aria-hidden="true">
+        <div class="modal-card" id="modalCard">
+            <button class="modal-close-btn" id="modalCloseBtn" aria-label="Cerrar explicación">✕</button>
+            <div class="modal-badge badge-rot" id="modalBadge">1</div>
+            <h2 id="modalTitle">Root of Trust</h2>
+            <p id="modalDescription"></p>
+            <div class="modal-highlight" id="modalHighlight"></div>
+        </div>
+    </div>
+
+    <!-- Celebration Overlay -->
+    <div class="celebration-overlay" id="celebrationOverlay" aria-hidden="true">
+        <div class="celebration-backdrop"></div>
+        <div class="celebration-content">
+            <div class="celebration-shield">🛡️</div>
+            <div class="celebration-text">¡Sistema Blindado!</div>
+            <div class="celebration-subtext">Cadena de Confianza completa y verificada</div>
+            <button class="celebration-reset-btn" id="celebrationResetBtn">🔁 Reconstruir Cadena</button>
+        </div>
+    </div>
+
+    <!-- Confetti Container -->
+    <div id="confettiContainer" style="position:fixed;inset:0;pointer-events:none;z-index:210;"></div>
+
+    <script>
+        (function() {
+            // ==================== DOM REFERENCES ====================
+            const card1 = document.getElementById('card1');
+            const card2 = document.getElementById('card2');
+            const card3 = document.getElementById('card3');
+            const cards = [card1, card2, card3];
+
+            const chainDot1 = document.getElementById('chainDot1');
+            const chainDot2 = document.getElementById('chainDot2');
+            const chainDot3 = document.getElementById('chainDot3');
+            const chainDots = [chainDot1, chainDot2, chainDot3];
+
+            const chainConnector1 = document.getElementById('chainConnector1');
+            const chainConnector2 = document.getElementById('chainConnector2');
+            const chainConnectors = [chainConnector1, chainConnector2];
+
+            const chainStep1 = document.getElementById('chainStep1');
+            const chainStep2 = document.getElementById('chainStep2');
+            const chainStep3 = document.getElementById('chainStep3');
+            const chainSteps = [chainStep1, chainStep2, chainStep3];
+
+            const cardConnLine1 = document.getElementById('cardConnLine1');
+            const cardConnLine2 = document.getElementById('cardConnLine2');
+            const cardConnDot1 = document.getElementById('cardConnDot1');
+            const cardConnDot2 = document.getElementById('cardConnDot2');
+
+            const hintArea = document.getElementById('hintArea');
+            const resetBtn = document.getElementById('resetBtn');
+            const modalOverlay = document.getElementById('modalOverlay');
+            const modalCard = document.getElementById('modalCard');
+            const modalCloseBtn = document.getElementById('modalCloseBtn');
+            const modalBadge = document.getElementById('modalBadge');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalDescription = document.getElementById('modalDescription');
+            const modalHighlight = document.getElementById('modalHighlight');
+            const celebrationOverlay = document.getElementById('celebrationOverlay');
+            const celebrationResetBtn = document.getElementById('celebrationResetBtn');
+            const confettiContainer = document.getElementById('confettiContainer');
+
+            // ==================== STATE ====================
+            let chainActivated = [false, false, false]; // which modules are chain-activated (in order)
+            let nextExpected = 1; // next module number expected for chain (1,2,3)
+            let isBlindado = false;
+            let audioCtx = null;
+
+            // ==================== AUDIO SYSTEM ====================
+            function getAudioContext() {
+                if (!audioCtx) {
+                    try {
+                        audioCtx = new(window.AudioContext || window.webkitAudioContext)();
+                    } catch (e) {
+                        console.warn('Web Audio API no disponible');
+                        return null;
+                    }
+                }
+                // Resume if suspended (autoplay policy)
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume().catch(() => {});
+                }
+                return audioCtx;
+            }
+
+            function playSoftClick() {
+                const ctx = getAudioContext();
+                if (!ctx) return;
+                try {
+                    const now = ctx.currentTime;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(900, now);
+                    osc.frequency.exponentialRampToValueAtTime(600, now + 0.08);
+                    gain.gain.setValueAtTime(0.25, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+                    osc.start(now);
+                    osc.stop(now + 0.1);
+                } catch (e) {
+                    // Silently fail
+                }
+            }
+
+            function playSuccessChime() {
+                const ctx = getAudioContext();
+                if (!ctx) return;
+                try {
+                    const now = ctx.currentTime;
+                    const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
+                    const durations = [0.35, 0.3, 0.35, 0.55];
+                    let timeOffset = 0;
+
+                    notes.forEach((freq, i) => {
+                        // Main tone
+                        const osc1 = ctx.createOscillator();
+                        const gain1 = ctx.createGain();
+                        osc1.connect(gain1);
+                        gain1.connect(ctx.destination);
+                        osc1.type = 'triangle';
+                        osc1.frequency.setValueAtTime(freq, now + timeOffset);
+                        gain1.gain.setValueAtTime(0.22, now + timeOffset);
+                        gain1.gain.exponentialRampToValueAtTime(0.001, now + timeOffset + durations[i]);
+                        osc1.start(now + timeOffset);
+                        osc1.stop(now + timeOffset + durations[i]);
+
+                        // Subtle harmonic for bell-like quality
+                        const osc2 = ctx.createOscillator();
+                        const gain2 = ctx.createGain();
+                        osc2.connect(gain2);
+                        gain2.connect(ctx.destination);
+                        osc2.type = 'sine';
+                        osc2.frequency.setValueAtTime(freq * 2.01, now + timeOffset);
+                        gain2.gain.setValueAtTime(0.06, now + timeOffset);
+                        gain2.gain.exponentialRampToValueAtTime(0.001, now + timeOffset + durations[i] *
+                            0.6);
+                        osc2.start(now + timeOffset);
+                        osc2.stop(now + timeOffset + durations[i] * 0.6);
+
+                        timeOffset += 0.16;
+                    });
+                } catch (e) {
+                    // Silently fail
+                }
+            }
+
+            // ==================== MODAL SYSTEM ====================
+            const moduleData = {
+                1: {
+                    title: 'Root of Trust (Raíz de Confianza)',
+                    badgeClass: 'badge-rot',
+                    description: 'Es el componente hardware que inicia el proceso de arranque seguro. Contiene código '
+                        +
+                        'inmutable grabado en ROM que se ejecuta primero al encender el dispositivo.',
+                    highlight: '🔒 <strong>Función clave:</strong> Verifica la integridad criptográfica del firmware '
+                        +
+                        'antes de ejecutarlo. Si el hash no coincide, el arranque se detiene. Es el <em>primer eslabón</em> '
+                        +
+                        'de toda la cadena de confianza.'
+                },
+                2: {
+                    title: 'TPM — Trusted Platform Module',
+                    badgeClass: 'badge-tpm',
+                    description: 'Chip dedicado y físicamente resistente a manipulaciones (tamper-resistant). '
+                        +
+                        'Almacena claves criptográficas, certificados digitales y hashes de integridad de forma segura.',
+                    highlight: '🔑 <strong>Función clave:</strong> Realiza operaciones criptográficas <em>sin exponer '
+                        +
+                        'las claves</em> al sistema operativo principal. Protege los secretos incluso si el SO está comprometido.'
+                },
+                3: {
+                    title: 'ARM TrustZone (TEE)',
+                    badgeClass: 'badge-tz',
+                    description: 'Tecnología de aislamiento hardware que divide el procesador en dos mundos: '
+                        +
+                        '<strong>Mundo Seguro</strong> y <strong>Mundo Normal</strong>. Crea un Entorno de Ejecución Confiable (TEE).',
+                    highlight: '🛡️ <strong>Función clave:</strong> El Mundo Seguro está <em>completamente aislado</em> '
+                        +
+                        'del sistema operativo principal. Las aplicaciones de confianza se ejecutan aquí, protegidas incluso '
+                        +
+                        'frente a un kernel comprometido.'
+                }
+            };
+
+            function openModal(moduleNumber) {
+                const data = moduleData[moduleNumber];
+                modalBadge.textContent = moduleNumber;
+                modalBadge.className = 'modal-badge ' + data.badgeClass;
+                modalTitle.textContent = data.title;
+                modalDescription.textContent = data.description;
+                modalHighlight.innerHTML = data.highlight;
+                modalOverlay.classList.add('active');
+                modalOverlay.setAttribute('aria-hidden', 'false');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeModal() {
+                modalOverlay.classList.remove('active');
+                modalOverlay.setAttribute('aria-hidden', 'true');
+                document.body.style.overflow = '';
+            }
+
+            modalCloseBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                closeModal();
+                playSoftClick();
+            });
+
+            modalOverlay.addEventListener('click', (e) => {
+                if (e.target === modalOverlay) {
+                    closeModal();
+                }
+            });
+
+            // Close modal with Escape key
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && modalOverlay.classList.contains('active')) {
+                    closeModal();
+                }
+                if (e.key === 'Escape' && celebrationOverlay.classList.contains('active')) {
+                    dismissCelebration();
+                }
+            });
+
+            // ==================== CHAIN LOGIC ====================
+            function updateChainUI() {
+                // Update chain progress dots
+                chainActivated.forEach((activated, index) => {
+                    const dot = chainDots[index];
+                    const step = chainSteps[index];
+                    if (activated) {
+                        dot.classList.add('activated');
+                        dot.textContent = '✓';
+                        step.classList.add('activated-step');
+                    } else {
+                        dot.classList.remove('activated');
+                        dot.textContent = index + 1;
+                        step.classList.remove('activated-step');
+                    }
+                });
+
+                // Update chain connectors
+                chainConnectors.forEach((conn, index) => {
+                    if (chainActivated[index]) {
+                        conn.classList.add('activated-connector');
+                    } else {
+                        conn.classList.remove('activated-connector');
+                    }
+                });
+
+                // Update card connectors
+                if (chainActivated[0]) {
+                    cardConnLine1.classList.add('activated-connector');
+                    cardConnDot1.classList.add('activated-connector');
+                } else {
+                    cardConnLine1.classList.remove('activated-connector');
+                    cardConnDot1.classList.remove('activated-connector');
+                }
+                if (chainActivated[1]) {
+                    cardConnLine2.classList.add('activated-connector');
+                    cardConnDot2.classList.add('activated-connector');
+                } else {
+                    cardConnLine2.classList.remove('activated-connector');
+                    cardConnDot2.classList.remove('activated-connector');
+                }
+
+                // Update card styles
+                cards.forEach((card, index) => {
+                    if (chainActivated[index]) {
+                        card.classList.add('chain-activated');
+                    } else {
+                        card.classList.remove('chain-activated');
+                    }
+                });
+
+                // Update hint area
+                if (isBlindado) {
+                    hintArea.innerHTML = '✅ <strong>Cadena completa.</strong> El sistema está blindado.';
+                    hintArea.classList.add('success-hint');
+                } else if (nextExpected <= 3) {
+                    const nextName = nextExpected === 1 ? 'Root of Trust' : nextExpected === 2 ? 'TPM' :
+                        'ARM TrustZone';
+                    hintArea.innerHTML =
+                        '<span class="hint-dot"></span> Siguiente paso: activa <strong>' + nextName +
+                        '</strong> (módulo ' + nextExpected + ')';
+                    hintArea.classList.remove('success-hint');
+                }
+            }
+
+            function handleModuleClick(moduleNumber) {
+                if (isBlindado) {
+                    // Already blindado, just show the modal for review
+                    playSoftClick();
+                    openModal(moduleNumber);
+                    return;
+                }
+
+                // Always show the modal with explanation
+                playSoftClick();
+                openModal(moduleNumber);
+
+                // Check if this is the correct next step in the chain
+                if (moduleNumber === nextExpected) {
+                    // Correct order! Activate this module in the chain
+                    const index = moduleNumber - 1;
+                    if (!chainActivated[index]) {
+                        chainActivated[index] = true;
+                        nextExpected++;
+
+                        // Animate the chain dot
+                        setTimeout(() => {
+                            updateChainUI();
+                        }, 150);
+
+                        // Check if all three are now activated
+                        if (chainActivated.every(v => v === true)) {
+                            // BLINDADO!
+                            setTimeout(() => {
+                                triggerBlindado();
+                            }, 500);
+                        }
+                    }
+                } else if (moduleNumber > nextExpected) {
+                    // Skipped ahead - flash hint on the clicked card
+                    const card = cards[moduleNumber - 1];
+                    card.classList.add('flash-hint');
+                    setTimeout(() => card.classList.remove('flash-hint'), 600);
+                    // Update hint to guide user
+                    updateChainUI();
+                } else if (chainActivated[moduleNumber - 1]) {
+                    // Already activated, no issue - just showing the modal
+                    updateChainUI();
+                } else {
+                    // Clicked a previous module that wasn't activated (shouldn't happen in normal flow)
+                    updateChainUI();
+                }
+            }
+
+            function triggerBlindado() {
+                isBlindado = true;
+                updateChainUI();
+                playSuccessChime();
+                spawnConfetti();
+                setTimeout(() => {
+                    celebrationOverlay.classList.add('active');
+                    celebrationOverlay.setAttribute('aria-hidden', 'false');
+                    document.body.style.overflow = 'hidden';
+                }, 200);
+                hintArea.innerHTML = '✅ <strong>Cadena completa.</strong> El sistema está blindado.';
+                hintArea.classList.add('success-hint');
+            }
+
+            function dismissCelebration() {
+                celebrationOverlay.classList.remove('active');
+                celebrationOverlay.setAttribute('aria-hidden', 'true');
+                document.body.style.overflow = '';
+                clearConfetti();
+            }
+
+            function resetSimulation() {
+                chainActivated = [false, false, false];
+                nextExpected = 1;
+                isBlindado = false;
+                updateChainUI();
+                dismissCelebration();
+                clearConfetti();
+                hintArea.innerHTML = '<span class="hint-dot"></span> Activa los módulos en orden para blindar el sistema';
+                hintArea.classList.remove('success-hint');
+                // Small haptic-like feedback via sound
+                playSoftClick();
+                document.body.style.overflow = '';
+                // Scroll to top
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            // ==================== CONFETTI ====================
+            function spawnConfetti() {
+                clearConfetti();
+                const colors = [
+                    '#C8E6C9', '#A5D6A7', '#81C784', '#66BB6A', '#4CAF50',
+                    '#E3F2FD', '#BBDEFB', '#90CAF9', '#FFF9C4', '#FFE082',
+                    '#FFCC80', '#F8BBD0', '#E1BEE7', '#B2DFDB', '#FFE0B2'
+                ];
+                const pieceCount = 55;
+
+                for (let i = 0; i < pieceCount; i++) {
+                    const piece = document.createElement('div');
+                    piece.classList.add('confetti-piece');
+                    const size = Math.random() * 10 + 6;
+                    piece.style.width = size + 'px';
+                    piece.style.height = size * (Math.random() * 1.5 + 0.5) + 'px';
+                    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    piece.style.left = Math.random() * 100 + '%';
+                    piece.style.top = -(Math.random() * 80 + 20) + 'px';
+                    piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '3px';
+                    const duration = Math.random() * 2.5 + 2;
+                    const delay = Math.random() * 0.8;
+                    piece.style.animationDuration = duration + 's';
+                    piece.style.animationDelay = delay + 's';
+                    confettiContainer.appendChild(piece);
+
+                    // Auto-remove after animation
+                    const totalTime = (duration + delay) * 1000 + 200;
+                    setTimeout(() => {
+                        if (piece.parentNode) {
+                            piece.remove();
+                        }
+                    }, totalTime);
+                }
+            }
+
+            function clearConfetti() {
+                while (confettiContainer.firstChild) {
+                    confettiContainer.removeChild(confettiContainer.firstChild);
+                }
+            }
+
+            // ==================== EVENT LISTENERS ====================
+            card1.addEventListener('click', () => handleModuleClick(1));
+            card2.addEventListener('click', () => handleModuleClick(2));
+            card3.addEventListener('click', () => handleModuleClick(3));
+
+            // Touch events for better mobile feel
+            cards.forEach((card, index) => {
+                card.addEventListener('touchstart', function(e) {
+                    // Let the browser handle the touch, just ensure no delay
+                    this.style.transition = 'transform 0.1s ease';
+                }, { passive: true });
+                card.addEventListener('touchend', function(e) {
+                    this.style.transition = 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
+                });
+            });
+
+            resetBtn.addEventListener('click', resetSimulation);
+            celebrationResetBtn.addEventListener('click', resetSimulation);
+
+            // ==================== KEYBOARD ACCESSIBILITY ====================
+            cards.forEach((card, index) => {
+                card.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleModuleClick(index + 1);
+                    }
+                });
+            });
+
+            resetBtn.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    resetSimulation();
+                }
+            });
+
+            celebrationResetBtn.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    resetSimulation();
+                }
+            });
+
+            // ==================== INITIAL SETUP ====================
+            updateChainUI();
+
+            // Pre-warm audio context on first user interaction
+            function warmUpAudio() {
+                getAudioContext();
+                document.removeEventListener('touchstart', warmUpAudio);
+                document.removeEventListener('click', warmUpAudio);
+            }
+            document.addEventListener('touchstart', warmUpAudio, { once: true });
+            document.addEventListener('click', warmUpAudio, { once: true });
+
+            console.log('🛡️ Arquitecto de Confianza (RoT) — Simulador listo');
+            console.log('📱 Activa los módulos en orden: 1 → 2 → 3 para blindar el sistema');
+            console.log('💡 Toca cualquier módulo para ver su explicación técnica');
+            console.log('🔊 Sonidos: clic suave al tocar + campanas al completar la cadena');
+        })();
+    </script>
+</body>
+</html>
